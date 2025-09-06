@@ -1,0 +1,197 @@
+{% extends 'core/base.html' %} {% block title %}{% if is_edit %}Sửa sản
+phẩm{%else %}Thêm sản phẩm mới{% endif %}{% endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow border-0 mt-4">
+      <div class="card-header bg-primary text-white text-center">
+        <h3 class="mb-0">
+          {% if is_edit %}Sửa sản phẩm{% else %}Thêm sản phẩm mới{% endif %}
+        </h3>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %} {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-bold"
+              >{{ field.label }}{% if field.field.required %}
+              <span class="text-danger">*</span>{% endif %}</label
+            >
+            {{ field }} {% if field.help_text %}
+            <div class="form-text">{{ field.help_text }}</div>
+            {% endif %} {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endfor %} {% if is_edit and product.image %}
+          <div class="mb-3 text-center">
+            <img
+              src="{{ product.image.url }}"
+              alt="Ảnh sản phẩm"
+              class="img-thumbnail"
+              style="max-height: 180px"
+            />
+            <div class="form-text">Ảnh hiện tại</div>
+          </div>
+          {% endif %}
+
+          <hr class="my-4" />
+          <h5>Ảnh phụ (gallery)</h5>
+          <div class="mb-3">
+            {{ formset.management_form }}
+            <div id="gallery-forms" class="row">
+              {% for f in formset %}
+              <div
+                class="col-md-4 mb-2 gallery-form-item"
+                data-form-idx="{{ forloop.counter0 }}"
+                {%if  not  f.instance.pk  and  not  forloop.first%}style="display:none"
+                {%endif%}
+              >
+                {{ f.id }} {{ f.image.label_tag }} {{ f.image }} {{ f.alt_text}}
+                {% if f.instance.pk and f.instance.image %}
+                <img
+                  src="{{ f.instance.image.url }}"
+                  class="img-thumbnail d-block my-1"
+                  style="max-height: 80px"
+                />
+                {% endif %}
+                <div class="form-check">
+                  {{ f.DELETE }}
+                  <label class="form-check-label">Xóa ảnh này</label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline-secondary mt-2"
+              id="add-gallery-image"
+            >
+              + Thêm ảnh phụ
+            </button>
+            {% if formset.non_form_errors %}
+            <div class="text-danger small">{{ formset.non_form_errors }}</div>
+            {% endif %}
+          </div>
+
+          <hr class="my-4" />
+          <h5>Biến thể sản phẩm (RAM, chip, màu sắc...)</h5>
+          <div class="mb-3">
+            {{ formset_variant.management_form }} 
+            {% if  formset_variant.non_form_errors %}
+            <div class="text-danger small mb-2">
+              {{ formset_variant.non_form_errors }}
+            </div>
+            {% endif %}
+            <table class="table table-bordered align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>RAM-SSD</th>
+                  <th>Chip</th>
+                  <th>Màu sắc</th>
+                  <th>Giá</th>
+                  <th>Tồn kho</th>
+                  <th>SKU</th>
+                  <th>Xóa</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for vform in formset_variant %}
+                <tr>
+                  <td>{{ vform.ram }}</td>
+                  <td>{{ vform.chip }}</td>
+                  <td>{{ vform.color }}</td>
+                  <td>{{ vform.price }}</td>
+                  <td>{{ vform.stock }}</td>
+                  <td>{{ vform.sku }}</td>
+                  <td class="text-center">{{ vform.DELETE }}</td>
+                </tr>
+                {% if vform.non_field_errors %}
+                <tr>
+                  <td colspan="7">
+                    <div class="text-danger small">
+                      {{ vform.non_field_errors }}
+                    </div>
+                  </td>
+                </tr>
+                {% endif %} {% for field in vform.visible_fields %}
+                 {% for error  in field.errors %}
+                <tr>
+                  <td colspan="7">
+                    <div class="text-danger small">
+                      {{ field.label }}: {{ error }}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %} {% endfor %} {% endfor %}
+              </tbody>
+            </table>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              onclick="addVariantRow()"
+            >
+              + Thêm biến thể
+            </button>
+          </div>
+
+          <script>
+            document.addEventListener("DOMContentLoaded", function () {
+              const addBtn = document.getElementById("add-gallery-image");
+              const galleryForms = document.getElementById("gallery-forms");
+              let totalForms = document.getElementById("id_form-TOTAL_FORMS");
+              addBtn.addEventListener("click", function () {
+                // Tìm form ẩn đầu tiên
+                const hiddenForm = galleryForms.querySelector(
+                  '.gallery-form-item[style*="display:none"]'
+                );
+                if (hiddenForm) {
+                  hiddenForm.style.display = "";
+                } else {
+                  // Nếu hết form ẩn, clone form đầu tiên (mẫu)
+                  const firstForm =
+                    galleryForms.querySelector(".gallery-form-item");
+                  if (!firstForm) return;
+                  const newForm = firstForm.cloneNode(true);
+                  // Đổi chỉ số form
+                  const currentCount = parseInt(totalForms.value);
+                  newForm.innerHTML = newForm.innerHTML.replaceAll(
+                    /form-(\d+)-/g,
+                    `form-${currentCount}-`
+                  );
+                  newForm.setAttribute("data-form-idx", currentCount);
+                  // Reset input values
+                  newForm.querySelectorAll("input").forEach((input) => {
+                    if (input.type === "file" || input.type === "text")
+                      input.value = "";
+                    if (input.type === "checkbox") input.checked = false;
+                    if (input.name.endsWith("-id")) input.value = "";
+                  });
+                  newForm.style.display = "";
+                  galleryForms.appendChild(newForm);
+                  totalForms.value = currentCount + 1;
+                }
+              });
+            });
+            function addVariantRow() {
+              // Chỉ reload khi nhấn nút thêm biến thể, không ảnh hưởng nút submit
+              window.location.href =
+                window.location.pathname + window.location.search;
+            }
+          </script>
+
+          <div class="text-end mt-4">
+            <button type="submit" class="btn btn-success btn-lg px-4">
+              {% if is_edit %}Lưu thay đổi{% else %}Thêm sản phẩm{% endif %}
+            </button>
+            <a
+              href="{% url 'manage_products' %}"
+              class="btn btn-secondary btn-lg px-4 ms-2"
+              >Quay lại</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

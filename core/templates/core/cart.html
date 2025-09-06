@@ -1,0 +1,149 @@
+{% extends 'core/base.html' %}
+{% block title %}Giỏ hàng{% endblock %}
+{% block content %}
+<h2>Giỏ hàng của bạn</h2>
+{% if cart_items %}
+<form id="cart-form" method="get" action="{% url 'checkout' %}">
+  {% csrf_token %}
+  <table class="table table-bordered align-middle">
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="select-all" /></th>
+        <th>Sản phẩm</th>
+        <th>Số lượng</th>
+        <th>Đơn giá</th>
+        <th>Thành tiền</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in cart_items %}
+      <tr>
+        <td>
+          <input
+            type="checkbox"
+            class="item-checkbox"
+            name="selected_products"
+            value="{{ item.key }}"
+            checked
+            data-price="{% if item.variant and item.variant.is_sale and item.variant.sale_price and item.variant.sale_price < item.variant.price %}{{ item.variant.sale_price }}{% elif item.product.is_sale and item.product.sale_price and item.product.sale_price < item.price %}{% if not item.variant or item.product.sale_price < item.variant.price %}{{ item.product.sale_price }}{% else %}{{ item.variant.price }}{% endif %}{% elif item.variant %}{{ item.variant.price }}{% else %}{{ item.price }}{% endif %}"
+          />
+        </td>
+        <td>
+          <a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a>
+          {% if item.variant %}
+          <div class="small text-muted">
+            <span>RAM: {{ item.variant.ram }}</span>,
+            <span>Chip: {{ item.variant.chip }}</span>,
+            <span>Màu: {{ item.variant.color }}</span>
+            {% if item.variant.sku %}<span>SKU: {{ item.variant.sku }}</span>{% endif %}
+          </div>
+          {% endif %}
+          {% if item.variant and item.variant.is_sale and item.variant.sale_price and item.variant.sale_price < item.variant.price %}
+            <span class="badge bg-danger ms-1">SALE</span>
+          {% elif item.product.is_sale and item.product.sale_price and item.product.sale_price < item.price %}
+            <span class="badge bg-danger ms-1">SALE</span>
+          {% endif %}
+        </td>
+        <td>
+          <input
+            type="number"
+            name="quantity_{{ item.key }}"
+            value="{{ item.quantity }}"
+            min="1"
+            class="form-control text-center quantity-input"
+            style="max-width: 4rem; display: inline-block"
+          />
+        </td>
+        <td>
+          {% if item.variant and item.variant.is_sale and item.variant.sale_price and item.variant.sale_price < item.variant.price %}
+            <span class="text-danger fw-bold">{{ item.variant.sale_price }} VNĐ</span>
+            <span class="text-decoration-line-through text-muted small ms-1">{{ item.variant.price }} VNĐ</span>
+          {% else %}
+            {% if item.product.is_sale and item.product.sale_price and item.product.sale_price < item.price %}
+              {% if not item.variant %}
+                <span class="text-danger fw-bold">{{ item.product.sale_price }} VNĐ</span>
+                <span class="text-decoration-line-through text-muted small ms-1">{{ item.price }} VNĐ</span>
+              {% elif item.product.sale_price < item.variant.price %}
+                <span class="text-danger fw-bold">{{ item.product.sale_price }} VNĐ</span>
+                <span class="text-decoration-line-through text-muted small ms-1">{{ item.variant.price }} VNĐ</span>
+              {% else %}
+                <span class="fw-bold">{{ item.variant.price }} VNĐ</span>
+              {% endif %}
+            {% else %}
+              {% if item.variant %}
+                <span class="fw-bold">{{ item.variant.price }} VNĐ</span>
+              {% else %}
+                <span class="fw-bold">{{ item.price }} VNĐ</span>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        </td>
+        <td class="item-total">
+          {% if item.variant and item.variant.is_sale and item.variant.sale_price and item.variant.sale_price < item.variant.price %}
+            {{ item.variant.sale_price|floatformat:0|add:""|add:item.quantity|floatformat:0 }} VNĐ
+          {% else %}
+            {% if item.product.is_sale and item.product.sale_price and item.product.sale_price < item.price %}
+              {% if not item.variant %}
+                {{ item.product.sale_price|floatformat:0|add:""|add:item.quantity|floatformat:0 }} VNĐ
+              {% elif item.product.sale_price < item.variant.price %}
+                {{ item.product.sale_price|floatformat:0|add:""|add:item.quantity|floatformat:0 }} VNĐ
+              {% else %}
+                {{ item.variant.price|floatformat:0|add:""|add:item.quantity|floatformat:0 }} VNĐ
+              {% endif %}
+            {% else %}
+              {% if item.variant %}
+                {{ item.variant.price|floatformat:0|add:""|add:item.quantity|floatformat:0 }} VNĐ
+              {% else %}
+                {{ item.price|floatformat:0|add:""|add:item.quantity|floatformat:0 }} VNĐ
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="{% url 'remove_from_cart' item.key %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-danger">Xóa</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fw-bold">
+    Tổng cộng: <span id="cart-total">{{ cart_total }} VNĐ</span>
+  </p>
+  <button type="submit" class="btn btn-primary">Tiến hành đặt hàng</button>
+</form>
+<script>
+  function formatVND(n) {
+    return n.toLocaleString("vi-VN") + " VNĐ";
+  }
+  function updateTotal() {
+    let total = 0;
+    document.querySelectorAll(".item-checkbox:checked").forEach((cb) => {
+      let row = cb.closest("tr");
+      let qty = parseInt(row.querySelector(".quantity-input").value) || 1;
+      let price = parseFloat((cb.getAttribute("data-price") || "0").replace(/[^0-9.]/g, ""));
+      if (isNaN(price)) price = 0;
+      total += price * qty;
+      row.querySelector(".item-total").innerText = formatVND(price * qty);
+    });
+    document.getElementById("cart-total").innerText = formatVND(total);
+  }
+  document.querySelectorAll(".item-checkbox, .quantity-input").forEach((el) => {
+    el.addEventListener("change", updateTotal);
+  });
+  document.getElementById("select-all").addEventListener("change", function () {
+    let checked = this.checked;
+    document.querySelectorAll(".item-checkbox").forEach((cb) => {
+      cb.checked = checked;
+    });
+    updateTotal();
+  });
+  updateTotal();
+</script>
+{% else %}
+<p>Giỏ hàng của bạn đang trống.</p>
+{% endif %}
+{% endblock %}

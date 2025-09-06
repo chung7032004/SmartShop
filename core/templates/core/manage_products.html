@@ -1,0 +1,114 @@
+{% extends 'core/base.html' %} {% block title %}Quản lý sản phẩm{% endblock %}
+{% block content %}
+<h2 class="mb-4">Quản lý sản phẩm</h2>
+<div class="mb-3 text-end">
+  <a href="{% url 'add_product' %}" class="btn btn-success"
+    >+ Thêm sản phẩm mới</a
+  >
+</div>
+
+<form method="get" class="row g-2 align-items-center mb-3">
+  <div class="col-auto fw-bold">Lọc theo danh mục:</div>
+  <div class="col-auto">
+    <select name="category" class="form-select" onchange="this.form.submit()">
+      <option value="">Tất cả</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if cat.id|stringformat:'s' == category_id %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<form method="post" id="bulk-sale-form">
+  {% csrf_token %}
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <input
+        type="number"
+        name="sale_percent"
+        class="form-control"
+        placeholder="Nhập % giảm giá (VD: 20)"
+        min="1"
+        max="99"
+        required
+      />
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-danger">
+        Áp dụng khuyến mãi cho sản phẩm đã chọn
+      </button>
+    </div>
+  </div>
+  <table class="table table-bordered table-hover align-middle">
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="select-all-products" /></th>
+        <th>ID</th>
+        <th>Ảnh đại diện</th>
+        <th>Tên sản phẩm</th>
+        <th>Danh mục</th>
+        <th>Giá</th>
+        <th>Tồn kho</th>
+        <th>Ngày tạo</th>
+        <th>Khuyến mãi</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          <input
+            type="checkbox"
+            name="selected_products"
+            value="{{ p.id }}"
+            class="product-checkbox"
+          />
+        </td>
+        <td>{{ p.id }}</td>
+        <td>
+          <img src="{% if p.image %}{{ p.image.url }}{% else %}/static/img/no-image.png{% endif %}" alt="Ảnh đại diện" style="width:48px;height:48px;object-fit:cover;" />
+        </td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category.name }}</td>
+        <td>
+          {% if p.is_sale and p.sale_price %}
+          <span class="text-danger fw-bold">{{ p.sale_price }} VNĐ</span><br />
+          <span class="text-decoration-line-through text-muted small"
+            >{{ p.price }} VNĐ</span
+          >
+          {% else %} {{ p.price }} VNĐ {% endif %}
+        </td>
+        <td>{{ p.stock }}</td>
+        <td>{{ p.created_at|date:'d/m/Y H:i' }}</td>
+        <td>
+          {% if p.is_sale and p.sale_price %}
+          <span class="badge bg-danger">SALE</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'edit_product' p.id %}" class="btn btn-sm btn-primary"
+            >Sửa</a
+          >
+          <a
+            href="{% url 'delete_product' p.id %}"
+            class="btn btn-sm btn-danger"
+            >Xóa</a
+          >
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</form>
+<script>
+  document
+    .getElementById("select-all-products")
+    .addEventListener("change", function () {
+      let checked = this.checked;
+      document
+        .querySelectorAll(".product-checkbox")
+        .forEach((cb) => (cb.checked = checked));
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'core/base.html' %} {% block title %}Đặt hàng{% endblock %} {% block content %}
+<h2 class="mb-4">Thông tin giao hàng</h2>
+<div class="mb-4">
+  <h5>Sản phẩm đặt mua</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Sản phẩm</th>
+        <th>Số lượng</th>
+        <th>Đơn giá</th>
+        <th>Thành tiền</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in cart_items %}
+      <tr>
+        <td>
+          {{ item.product.name }}
+          {% if item.variant %}
+            <div class="small text-muted">
+              <span>RAM: {{ item.variant.ram }}</span>,
+              <span>Chip: {{ item.variant.chip }}</span>,
+              <span>Màu: {{ item.variant.color }}</span>
+              {% if item.variant.sku %}<span>SKU: {{ item.variant.sku }}</span>{% endif %}
+            </div>
+          {% endif %}
+          {% if item.variant and item.variant.is_sale and item.variant.sale_price and item.variant.sale_price < item.variant.price %}
+            <span class="badge bg-danger ms-1">SALE</span>
+          {% elif item.product.is_sale and item.product.sale_price and item.product.sale_price < item.price %}
+            <span class="badge bg-danger ms-1">SALE</span>
+          {% endif %}
+        </td>
+        <td>{{ item.quantity }}</td>
+        <td>
+          {% if item.variant and item.variant.is_sale and item.variant.sale_price and item.variant.sale_price < item.variant.price %}
+            <span class="text-danger fw-bold">{{ item.variant.sale_price }} VNĐ</span>
+            <span class="text-decoration-line-through text-muted small ms-1">{{ item.variant.price }} VNĐ</span>
+          {% elif item.product.is_sale and item.product.sale_price and item.product.sale_price < item.price %}
+            <span class="text-danger fw-bold">{{ item.product.sale_price }} VNĐ</span>
+            <span class="text-decoration-line-through text-muted small ms-1">{{ item.price }} VNĐ</span>
+          {% else %}
+            <span class="fw-bold">{{ item.price }} VNĐ</span>
+          {% endif %}
+        </td>
+        <td>
+          {{ item.total_price }} VNĐ
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fw-bold">Tổng cộng: {{ cart_total }} VNĐ</p>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <div class="row">
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">Họ và tên</label>
+        <input type="text" name="full_name" class="form-control" required value="{{ user_info.full_name|default:'' }}" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Số điện thoại</label>
+        <input type="text" name="phone" class="form-control" required value="{{ user_info.phone|default:'' }}" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Địa chỉ giao hàng</label>
+        <textarea
+          name="address"
+          rows="3"
+          class="form-control"
+          required
+        >{{ user_info.address|default:'' }}</textarea>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">Ghi chú đơn hàng (nếu có)</label>
+        <textarea name="note" rows="4" class="form-control">{{ user_info.note|default:'' }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Phương thức thanh toán</label>
+        <select name="payment_method" class="form-select" required>
+          <option value="momo" {% if user_info.payment_method == 'momo' %}selected{% endif %}>MoMo</option>
+          <option value="vnpay" {% if user_info.payment_method == 'vnpay' %}selected{% endif %}>VNPay</option>
+          <option value="cod" {% if user_info.payment_method == 'cod' %}selected{% endif %}>Thanh toán khi nhận hàng</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="text-end">
+    <button type="submit" class="btn btn-success">Xác nhận đặt hàng</button>
+  </div>
+</form>
+{% endblock %}

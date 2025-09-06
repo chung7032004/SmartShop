@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %} {% block title %}Quản lý đánh giá sản phẩm{%endblock %} {% block content %}
+<h2 class="mb-4">Quản lý đánh giá sản phẩm</h2>
+<table class="table table-bordered table-hover">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Sản phẩm</th>
+      <th>Người đánh giá</th>
+      <th>Điểm</th>
+      <th>Nội dung</th>
+      <th>Ngày đánh giá</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in reviews %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.product.name }}</td>
+      <td>{{ r.user.username }}</td>
+      <td>{{ r.rating }}</td>
+      <td>{{ r.content|truncatechars:50 }}</td>
+      <td>{{ r.created_at|date:'d/m/Y H:i' }}</td>
+      <td>
+        <a href="#" class="btn btn-sm btn-danger disabled">Xóa</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

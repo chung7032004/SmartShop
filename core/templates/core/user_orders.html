@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %} {% block title %}Đơn hàng của tôi{% endblock %}
+{% block content %}
+<h2 class="mb-4">Đơn hàng của bạn</h2>
+{% if orders %}
+<div class="table-responsive">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Mã đơn</th>
+        <th>Ngày đặt</th>
+        <th>Trạng thái</th>
+        <th>Tổng tiền</th>
+        <th>Đánh giá</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+        <td>{{ order.get_status_display }}</td>
+        <td>
+          {{ order.total_price }} VNĐ
+          <ul class="list-unstyled small mt-2">
+            {% for item in order.items.all %}
+            <li>
+              {{ item.product.name }} {% if item.ram or item.chip or item.color or item.sku %}
+              <span class="text-muted">[ 
+                {% if item.ram %}RAM: {{ item.ram }}, {% endif %} 
+                {% if item.chip %}Chip: {{ item.chip }}, {% endif %} 
+                {% if item.color%}Màu: {{ item.color }}, {% endif %} 
+                {% if item.sku %}SKU: {{item.sku }}{% endif %} ]</span>
+                {% endif %} x{{ item.quantity }}:
+              <span class="fw-bold">{{ item.price }} VNĐ</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </td>
+        <td>
+          {% if order.status == 'delivered' %} {% for item in order.items.all %}
+          <a
+            href="{% url 'add_review' item.product.id %}"
+            class="btn btn-sm btn-outline-success mb-1"
+            >Đánh giá {{ item.product.name }}</a
+          ><br />
+          {% endfor %} {% else %}
+          <span class="text-muted small">Chỉ đánh giá khi đã giao</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Bạn chưa có đơn hàng nào.</p>
+{% endif %} {% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %} {% block title %}{% if is_edit %}Sửa mã khuyến mãi{% else %}Thêm mã khuyến mãi{% endif %}{% endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+      <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0">
+            {% if is_edit %}Sửa mã khuyến mãi{% else %}Thêm mã khuyến mãi
+            {%endif %}
+          </h4>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %} {{ form.non_field_errors }}
+            <div class="mb-3">
+              {{ form.code.label_tag }} {{ form.code }} {% if form.code.errors%}
+              <div class="text-danger small">{{ form.code.errors }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.discount_type.label_tag }} {{ form.discount_type }} {% if form.discount_type.errors %}
+              <div class="text-danger small">
+                {{ form.discount_type.errors }}
+              </div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.discount_value.label_tag }} {{ form.discount_value }} {%if form.discount_value.errors %}
+              <div class="text-danger small">
+                {{ form.discount_value.errors }}
+              </div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.expiry_date.label_tag }} {{ form.expiry_date }} {% if form.expiry_date.errors %}
+              <div class="text-danger small">{{ form.expiry_date.errors }}</div>
+              {% endif %}
+            </div>
+            <div class="text-end">
+              <button type="submit" class="btn btn-success">
+                {% if is_edit %}Lưu thay đổi{% else %}Thêm mới{% endif %}
+              </button>
+              <a
+                href="{% url 'manage_discounts' %}"
+                class="btn btn-secondary ms-2"
+                >Hủy</a
+              >
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

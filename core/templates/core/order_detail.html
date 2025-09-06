@@ -1,0 +1,78 @@
+{% extends 'core/base.html' %} {% block title %}Chi tiết đơn hàng #{{ order.id
+}}{% endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow border-0 mt-4">
+      <div class="card-header bg-primary text-white text-center">
+        <h3 class="mb-0">Chi tiết đơn hàng #{{ order.id }}</h3>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <strong>Khách hàng:</strong> {{ order.user.username }}<br />
+          <strong>Ngày đặt:</strong> {{ order.created_at|date:'d/m/Y H:i' }}<br />
+          <strong>Tổng tiền:</strong>
+          <span class="text-danger fw-bold">{{ order.total_price }} VNĐ</span>
+        </div>
+        <div class="mb-4">
+          <form method="post">
+            {% csrf_token %}
+            <div class="row align-items-end">
+              <div class="col-md-8">
+                {{ form.status.label_tag }} {{ form.status }}
+              </div>
+              <div class="col-md-4 text-end">
+                <button type="submit" class="btn btn-success">
+                  Cập nhật trạng thái
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <h5 class="mb-3">Danh sách sản phẩm</h5>
+        <table class="table table-bordered table-sm">
+          <thead>
+            <tr>
+              <th>Sản phẩm</th>
+              <th>Số lượng</th>
+              <th>Đơn giá</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order_items %}
+            <tr>
+              <td>
+                {{ item.product.name }} {% if item.ram or item.chip or item.color or item.sku %}
+                <div class="small text-muted">
+                  {% if item.ram %}RAM: {{ item.ram }}, {% endif %} 
+                  {% if item.chip %}Chip: {{ item.chip }}, {% endif %} 
+                  {% if item.color %}Màu: {{ item.color }}, {% endif %} 
+                  {% if item.sku%}SKU: {{ item.sku }}{% endif %}
+                </div>
+                {% endif %}
+              </td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.price }} VNĐ</td>
+              <td>{{ item.total }} VNĐ</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if order.status == 'delivered' and user.is_authenticated and user == order.user %}
+        <div class="mb-3">
+          <a
+            href="{% url 'add_review' order_items.0.product.id %}"
+            class="btn btn-outline-success"
+          >
+            Đánh giá sản phẩm
+          </a>
+        </div>
+        {% endif %}
+        <a href="{% url 'manage_orders' %}" class="btn btn-secondary mt-3"
+          >Quay lại danh sách đơn hàng</a
+        >
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

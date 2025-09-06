@@ -1,0 +1,64 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Sửa người dùng{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0">Sửa thông tin người dùng</h4>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="mb-3">
+              {{ form.username.label_tag }}
+              {{ form.username }}
+              {% if form.username.errors %}
+                {% for error in form.username.errors %}
+                  {% if error != 'Enter a valid username. This value may contain only letters, numbers, and @/./+/-/_ characters.' %}
+                    <div class="text-danger small">{{ error }}</div>
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.email.label_tag }}
+              {{ form.email }}
+              {% if form.email.errors %}
+                <div class="text-danger small">{{ form.email.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.phone.label_tag }}
+              {{ form.phone }}
+              {% if form.phone.errors %}
+                <div class="text-danger small">{{ form.phone.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.role.label_tag }}
+              {{ form.role }}
+              {% if form.role.errors %}
+                <div class="text-danger small">{{ form.role.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="text-end">
+              <button type="submit" class="btn btn-success">Lưu thay đổi</button>
+              <a href="{% url 'manage_users' %}" class="btn btn-secondary ms-2">Hủy</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %} {% block title %}{{ category.name }}{% endblock%} {% block content %}
+<h2 class="mb-4">Sản phẩm thuộc danh mục: {{ category.name }}</h2>
+<div class="row">
+  {% for product in category.products.all %}
+  <div class="col-md-3 mb-4">
+    <div class="card h-100 position-relative">
+      {% if product.is_sale and product.sale_price %}
+      <span
+        class="badge bg-danger text-white position-absolute"
+        style="top: 0.5rem; right: 0.5rem"
+        >SALE</span
+      >
+      {% endif %}
+      <img
+        src="{% if product.image %}{{ product.image.url }}{% else %}/static/img/no-image.png{% endif %}"
+        class="card-img-top"
+        style="height: 180px; object-fit: cover"
+      />
+      <div class="card-body">
+        <h5 class="card-title">{{ product.name }}</h5>
+        <div class="mb-2">
+          {% if product.is_sale and product.sale_price %}
+          <span class="fw-bold fs-5 text-danger"
+            >{{ product.sale_price }} VNĐ</span
+          >
+          <span class="text-decoration-line-through text-muted small ms-2"
+            >{{ product.price }} VNĐ</span
+          >
+          {% else %}
+          <span class="fw-bold">{{ product.price }} VNĐ</span>
+          {% endif %}
+        </div>
+        <a href="{% url 'product_detail' product.id %}" class="btn btn-primary"
+          >Xem chi tiết</a
+        >
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>Không có sản phẩm trong danh mục này.</p>
+  {% endfor %}
+</div>
+{% endblock %}

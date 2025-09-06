@@ -1,0 +1,66 @@
+{% extends 'core/base.html' %} {% block title %}Quản lý đơn hàng{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-11">
+    <div class="card shadow border-0 mt-4">
+      <div class="card-header bg-primary text-white text-center">
+        <h3 class="mb-0">Quản lý đơn hàng</h3>
+      </div>
+      <div class="card-body p-4">
+        <form method="get" class="mb-3 row g-2 align-items-center">
+          <div class="col-auto fw-bold">Lọc theo trạng thái:</div>
+          <div class="col-auto">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+              <option value="">Tất cả</option>
+              {% for value, label in statuses %}
+                <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Khách hàng</th>
+                <th>Trạng thái</th>
+                <th>Tổng tiền</th>
+                <th>Ngày đặt</th>
+                <th class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in orders %}
+              <tr>
+                <td class="fw-bold">#{{ o.id }}</td>
+                <td>{{ o.user.username }}</td>
+                <td>
+                  <span class="badge 
+                    {% if o.status == 'pending' %}bg-warning text-dark
+                    {% elif o.status == 'processing' %}bg-info text-dark
+                    {% elif o.status == 'shipped' %}bg-primary
+                    {% elif o.status == 'delivered' %}bg-success
+                    {% elif o.status == 'cancelled' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ o.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-danger fw-bold">{{ o.total_price }} VNĐ</td>
+                <td>{{ o.created_at|date:'d/m/Y H:i' }}</td>
+                <td class="text-center">
+                  <a href="{% url 'order_detail' o.id %}" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                  <a href="{% url 'order_delete' o.id %}" class="btn btn-sm btn-outline-danger">Xóa</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted">Chưa có đơn hàng nào.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
